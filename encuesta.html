@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>La Gran Encuesta</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  :root{
+    --bg:#0b1d3a; --bg2:#12305e; --gold:#f5c542; --gold2:#ffdf7a;
+    --tile:#1f4fa3; --tile2:#163b7c; --ok:#2fbf71; --bad:#e5484d; --txt:#fff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:radial-gradient(ellipse at center,var(--bg2),var(--bg) 70%);color:var(--txt);
+    font-family:"Trebuchet MS",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;background:var(--tile);color:#fff;font-weight:700}
+  button:active{transform:scale(.97)}
+  input,textarea,select{font:inherit;border-radius:10px;border:2px solid #345;padding:10px;background:#0f2448;color:#fff;width:100%}
+  .hidden{display:none!important}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;gap:18px;padding:20px;text-align:center}
+  h1.logo{font-size:clamp(36px,7vw,90px);margin:0;color:var(--gold);text-shadow:0 4px 0 #8a5d00,0 0 30px rgba(245,197,66,.5);letter-spacing:2px}
+  .big{font-size:22px;padding:20px 28px;min-width:260px}
+  .gold{background:var(--gold);color:#222}
+  .muted{opacity:.75}
+
+  /* ---------- TV ---------- */
+  #tv{height:100%;display:flex;flex-direction:column;padding:2.5vh 3vw;gap:2vh}
+  #tvTop{display:flex;align-items:center;justify-content:space-between;gap:2vw}
+  .team{flex:0 0 22vw;background:var(--tile2);border:4px solid var(--gold);border-radius:20px;padding:1.2vh 1vw;text-align:center;transition:.3s}
+  .team .n{font-size:2.6vw;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .team .s{font-size:5vw;font-weight:900;color:var(--gold)}
+  .team.flash{box-shadow:0 0 60px var(--gold);transform:scale(1.06)}
+  #bank{flex:1;text-align:center}
+  #bank .v{display:inline-block;min-width:12vw;font-size:6vw;font-weight:900;background:#000a;border:4px solid var(--gold);border-radius:18px;padding:0 2vw;color:var(--gold2)}
+  #bank .m{font-size:2vw;color:var(--gold2);height:2.6vw}
+  #question{font-size:3.2vw;text-align:center;font-weight:700;min-height:4vw;text-shadow:0 3px 0 #000}
+  #board{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(4,1fr);gap:1.4vh 1.4vw;
+    background:#000a;border:6px solid var(--gold);border-radius:26px;padding:2vh 1.5vw}
+  .slot{perspective:1000px}
+  .card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s}
+  .slot.open .card{transform:rotateX(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;align-items:center;font-weight:800;
+    border:3px solid #5d8ae0;box-shadow:inset 0 0 20px #0006}
+  .front{background:linear-gradient(var(--tile),var(--tile2));justify-content:center}
+  .front .num{width:5vw;height:5vw;border-radius:50%;background:var(--tile2);border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:3vw;color:var(--gold)}
+  .back{background:linear-gradient(#2f68d4,#1c47a0);transform:rotateX(180deg);justify-content:space-between;padding:0 1.5vw;font-size:2.7vw;text-transform:uppercase}
+  .back .pts{background:var(--gold);color:#222;border-radius:10px;padding:0 1vw;min-width:5vw;text-align:center}
+  .back.nocount{background:linear-gradient(#556,#334)}
+  .slot.empty .front{background:#0c2350;border-color:#223}
+  .slot.empty .num{display:none}
+  #strikes{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:3vw;pointer-events:none;opacity:0;transition:opacity .2s}
+  #strikes.show{opacity:1}
+  #strikes span{font-size:28vw;line-height:1;font-weight:900;color:var(--bad);text-shadow:0 0 40px #000,0 0 10px #000;-webkit-text-stroke:6px #fff}
+  #lobby .code{font-size:clamp(60px,14vw,200px);font-weight:900;letter-spacing:.2em;color:var(--gold)}
+  #qr svg{width:min(32vh,60vw);height:auto;background:#fff;padding:10px;border-radius:14px}
+  #tvStatus{position:fixed;bottom:8px;right:12px;font-size:14px;opacity:.6}
+  #winner{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000c;font-size:6vw;font-weight:900;color:var(--gold);text-align:center}
+
+  /* ---------- Phone ---------- */
+  #ctl{max-width:560px;margin:0 auto;padding:12px 12px 90px;display:flex;flex-direction:column;gap:12px}
+  .bar{display:flex;gap:8px;align-items:center}
+  .bar > *{flex:1}
+  .pill{font-size:13px;padding:4px 10px;border-radius:999px;background:#333;display:inline-block}
+  .pill.on{background:var(--ok)}
+  .box{background:#0f2448;border-radius:14px;padding:12px}
+  .qtext{font-size:19px;font-weight:700}
+  .ans{display:flex;justify-content:space-between;align-items:center;width:100%;margin:6px 0;background:#1d3a70;text-align:left}
+  .ans.r1{background:var(--ok)} .ans.r2{background:#556}
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .scores .box{text-align:center}
+  .scores .sc{font-size:30px;font-weight:900;color:var(--gold)}
+  .strikeBtn{background:var(--bad);font-size:26px}
+  .xs{font-size:22px;letter-spacing:6px;color:var(--bad);font-weight:900;min-height:28px;text-align:center}
+  details summary{cursor:pointer;font-weight:700;padding:6px 0}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  .row button{flex:1;padding:10px 8px;font-size:15px}
+  button.sel{background:var(--gold);color:#222}
+</style>
+</head>
+<body>
+
+<!-- ============ INICIO ============ -->
+<section id="home" class="center">
+  <h1 class="logo">LA GRAN ENCUESTA</h1>
+  <p class="muted">Juego de encuestas en familia. La TV muestra el tablero y el teléfono lo controla.</p>
+  <button class="big gold" id="goTv">📺 Esta es la pantalla (TV)</button>
+  <button class="big" id="goCtl">📱 Este es el control (teléfono)</button>
+</section>
+
+<!-- ============ TV: sala de espera ============ -->
+<section id="lobby" class="center hidden">
+  <h1 class="logo" style="font-size:clamp(30px,5vw,60px)">LA GRAN ENCUESTA</h1>
+  <div class="muted" style="font-size:24px">Escanea el código o escribe este número en el teléfono:</div>
+  <div id="qr"></div>
+  <div class="code" id="codeTxt">----</div>
+  <div class="muted" id="lobbyMsg">Conectando…</div>
+</section>
+
+<!-- ============ TV: tablero ============ -->
+<section id="tv" class="hidden">
+  <div id="tvTop">
+    <div class="team" id="t0"><div class="n"></div><div class="s">0</div></div>
+    <div id="bank"><div class="m" id="mult"></div><div class="v" id="bankV">0</div></div>
+    <div class="team" id="t1"><div class="n"></div><div class="s">0</div></div>
+  </div>
+  <div id="question"></div>
+  <div id="board"></div>
+</section>
+<div id="strikes"></div>
+<div id="winner" class="hidden"></div>
+<div id="tvStatus" class="hidden"></div>
+
+<!-- ============ TELÉFONO: unirse ============ -->
+<section id="join" class="center hidden">
+  <h1 class="logo" style="font-size:44px">CONTROL</h1>
+  <p>Escribe el código que aparece en la TV</p>
+  <input id="codeIn" inputmode="numeric" maxlength="4" placeholder="0000" style="font-size:40px;text-align:center;max-width:220px;letter-spacing:.2em">
+  <button class="big gold" id="joinBtn">Conectar</button>
+  <p class="muted" id="joinMsg"></p>
+</section>
+
+<!-- ============ TELÉFONO: control ============ -->
+<section id="ctl" class="hidden">
+  <div class="bar">
+    <span><span class="pill" id="connPill">desconectado</span> <span class="pill" id="codePill"></span></span>
+    <span style="text-align:right" class="muted" id="roundLbl"></span>
+  </div>
+
+  <div class="scores">
+    <div class="box"><input id="n0" style="text-align:center;font-weight:700"><div class="sc" id="s0">0</div></div>
+    <div class="box"><input id="n1" style="text-align:center;font-weight:700"><div class="sc" id="s1">0</div></div>
+  </div>
+
+  <div class="box">
+    <div class="qtext" id="qText"></div>
+    <div class="muted" style="font-size:13px;margin:4px 0">Toca una respuesta para revelarla en la TV. En el banco: <b id="bankC">0</b></div>
+    <div id="ansList"></div>
+    <div class="xs" id="xs"></div>
+    <div class="row">
+      <button class="strikeBtn" id="strike">✖ Error</button>
+      <button id="clearX">Quitar ✖</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div style="font-weight:700;margin-bottom:6px">Dar los puntos del banco a:</div>
+    <div class="row">
+      <button class="gold" id="award0">Equipo 1</button>
+      <button class="gold" id="award1">Equipo 2</button>
+    </div>
+    <div style="font-weight:700;margin:10px 0 6px">Puntos dobles / triples</div>
+    <div class="row" id="multRow">
+      <button data-m="1">x1</button><button data-m="2">x2</button><button data-m="3">x3</button>
+    </div>
+  </div>
+
+  <div class="row">
+    <button id="prevQ">◀ Anterior</button>
+    <button id="revealAll">Mostrar todo</button>
+    <button id="nextQ">Siguiente ▶</button>
+  </div>
+
+  <details class="box">
+    <summary>Más opciones</summary>
+    <div style="font-weight:700;margin:8px 0 4px">Ajustar puntaje</div>
+    <div class="row">
+      <button data-adj="0,-5">Eq.1 −5</button><button data-adj="0,5">Eq.1 +5</button>
+      <button data-adj="1,-5">Eq.2 −5</button><button data-adj="1,5">Eq.2 +5</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="sndDing">🔔 Sonido acierto</button>
+      <button id="showWinner">🏆 Mostrar ganador</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="shuffle">🔀 Mezclar preguntas</button>
+      <button id="resetGame" style="background:var(--bad)">Reiniciar juego</button>
+    </div>
+    <div style="font-weight:700;margin:14px 0 4px">Tus propias preguntas</div>
+    <div class="muted" style="font-size:13px;margin-bottom:6px">
+      Una pregunta por bloque. Primera línea = pregunta; cada línea siguiente = <i>respuesta, puntos</i>. Deja una línea vacía entre preguntas. Máximo 8 respuestas.
+    </div>
+    <textarea id="customQ" rows="10" placeholder="Algo que llevas a un pasadía&#10;Comida, 35&#10;Nevera, 25&#10;Toalla, 20&#10;&#10;Otra pregunta…&#10;Respuesta, 40"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button id="saveQ" class="gold">Usar estas preguntas</button>
+      <button id="defaultQ">Volver a las de ejemplo</button>
+    </div>
+    <div style="margin-top:14px"><button id="leave" style="width:100%;background:#333">Cambiar de TV / código</button></div>
+  </details>
+</section>
+
+<script>
+/* =================== Preguntas de ejemplo =================== */
+const DEFAULT_QUESTIONS = [
+  {q:"Algo que llevas a la playa", a:[["Toalla",32],["Bloqueador",24],["Nevera / comida",15],["Sombrilla",12],["Traje de baño",9],["Gafas de sol",8]]},
+  {q:"Algo que haces antes de dormir", a:[["Cepillarte los dientes",35],["Orar",25],["Mirar el celular",18],["Bañarte",10],["Poner la alarma",7],["Leer",5]]},
+  {q:"Comida que no falta en una fiesta familiar", a:[["Arroz con gandules",30],["Lechón",26],["Pasteles",18],["Ensalada de papa",12],["Bizcocho",9],["Flan",5]]},
+  {q:"Un personaje bíblico conocido por su valentía", a:[["Sansón",40],["David",30],["Gedeón",10],["Josué",8],["Moisés",7],["Débora",5]]},
+  {q:"Algo que siempre se pierde en la casa", a:[["Las llaves",38],["El control remoto",27],["El celular",15],["Las medias",10],["Los lentes",6],["El cargador",4]]},
+  {q:"Excusa para llegar tarde", a:[["El tráfico",40],["Me quedé dormido",28],["Los nenes",12],["No encontraba las llaves",10],["La lluvia",6],["Se me olvidó",4]]},
+  {q:"Un animal que subió al arca de Noé", a:[["León",25],["Elefante",22],["Jirafa",18],["Paloma",15],["Cebra",10],["Oveja",6],["Mono",4]]},
+  {q:"Algo que la gente hace en Navidad", a:[["Comer",30],["Dar regalos",25],["Ir a la iglesia",18],["Parrandas",13],["Decorar",9],["Cantar",5]]},
+  {q:"Algo que mamá siempre dice", a:[["Recoge tu cuarto",30],["¿Ya comiste?",22],["Abrígate",15],["Porque lo digo yo",14],["Ten cuidado",11],["Dios te bendiga",8]]},
+  {q:"Una fruta tropical", a:[["Mango",34],["Piña",24],["Guineo",16],["Coco",12],["Parcha",8],["Papaya",6]]},
+  {q:"Algo que ves en un servicio de iglesia", a:[["Biblia",33],["Coro / músicos",25],["Pastor",18],["Ofrenda",12],["Bancos",7],["Flores",5]]},
+  {q:"Lugar donde la gente se queda dormida", a:[["En el sofá",38],["En el carro",22],["Frente a la TV",17],["En el trabajo",11],["En la hamaca",8],["En la playa",4]]},
+];
+
+/* =================== Utilidades =================== */
+const $ = id => document.getElementById(id);
+const PEER_PREFIX = "lagranencuesta-v1-";
+const show = (...ids) => ["home","lobby","tv","join","ctl"].forEach(i => $(i).classList.toggle("hidden", !ids.includes(i)));
+const params = new URLSearchParams(location.search);
+
+/* =================== Sonidos (TV) =================== */
+let AC = null;
+function audio(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended") AC.resume(); return AC; }
+function tone(freq, start, dur, type="sine", vol=.3){
+  const ac = audio(); if(!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, ac.currentTime+start);
+  g.gain.exponentialRampToValueAtTime(.001, ac.currentTime+start+dur);
+  o.connect(g).connect(ac.destination); o.start(ac.currentTime+start); o.stop(ac.currentTime+start+dur+.05);
+}
+const SFX = {
+  ding(){ tone(880,0,.5,"triangle",.4); tone(1320,.12,.6,"triangle",.3); },
+  buzz(){ tone(110,0,.8,"sawtooth",.35); tone(116,0,.8,"square",.2); },
+  win(){ [523,659,784,1047].forEach((f,i)=>tone(f,i*.15,.5,"triangle",.35)); },
+  award(){ [784,988,1175].forEach((f,i)=>tone(f,i*.1,.35,"triangle",.3)); },
+};
+
+/* =================== Estado del juego (vive en el teléfono) =================== */
+function loadQuestions(){
+  try{ const c = JSON.parse(localStorage.getItem("lge_questions")); if(Array.isArray(c) && c.length) return c; }catch(e){}
+  return DEFAULT_QUESTIONS;
+}
+function newState(){
+  return { v:0, teams:[{name:"Equipo 1",score:0},{name:"Equipo 2",score:0}],
+           order:loadQuestions().map((_,i)=>i), qi:0, revealed:[], strikes:0, mult:1, awarded:false, winner:false, fx:null };
+}
+let S = null;
+function curQ(){ const qs = loadQuestions(); return qs[S.order[S.qi] ?? 0] || {q:"(sin preguntas)",a:[]}; }
+function bank(st, q){
+  return q.a.reduce((sum,[_,p],i) => sum + (st.revealed[i]===1 ? p : 0), 0) * st.mult;
+}
+
+/* =================== Conexión =================== */
+// Usa PeerJS (WebRTC) para conectar dispositivos distintos y BroadcastChannel
+// para dos pestañas en el mismo equipo. Ambos a la vez; se descartan duplicados.
+function makeTvLink(code, onMsg, onStatus){
+  const conns = new Set();
+  let bc = null;
+  try{ bc = new BroadcastChannel(PEER_PREFIX+code); bc.onmessage = e => onMsg(e.data); }catch(e){}
+  let peer;
+  function start(){
+    if(!window.Peer){ onStatus("Sin internet para conectar teléfonos (solo funciona en este mismo equipo)"); return; }
+    peer = new Peer(PEER_PREFIX+code);
+    peer.on("open", () => onStatus("listo"));
+    peer.on("connection", c => {
+      conns.add(c);
+      c.on("data", onMsg);
+      c.on("open", () => onStatus("conectado", conns.size));
+      c.on("close", () => { conns.delete(c); onStatus("conectado", conns.size); });
+    });
+    peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+    peer.on("error", err => {
+      if(err.type === "unavailable-id"){ onStatus("taken"); }
+      else onStatus("Error de conexión: " + err.type);
+    });
+  }
+  start();
+  return { destroy(){ try{ peer && peer.destroy(); }catch(e){} try{ bc && bc.close(); }catch(e){} } };
+}
+
+function makeCtlLink(code, onStatus){
+  let bc = null, conn = null, peer = null, dead = false, retry = null, lastMsg = null;
+  try{ bc = new BroadcastChannel(PEER_PREFIX+code); }catch(e){}
+  function connect(){
+    if(dead || !window.Peer) { if(!window.Peer) onStatus(false, "Sin conexión a internet"); return; }
+    if(!peer || peer.destroyed){
+      peer = new Peer();
+      peer.on("open", connect);
+      peer.on("disconnected", () => { try{ peer.reconnect(); }catch(e){} });
+      peer.on("error", err => {
+        onStatus(false, err.type === "peer-unavailable" ? "No se encontró la TV con ese código" : "Error: "+err.type);
+        schedule();
+      });
+      return;
+    }
+    if(!peer.open) return;
+    conn = peer.connect(PEER_PREFIX+code, {reliable:true});
+    conn.on("open", () => { clearTimeout(retry); onStatus(true); if(lastMsg) conn.send(lastMsg); });
+    conn.on("close", () => { onStatus(false, "Se perdió la conexión, reintentando…"); schedule(); });
+  }
+  function schedule(){ clearTimeout(retry); if(!dead) retry = setTimeout(connect, 2500); }
+  connect();
+  return {
+    send(msg){ lastMsg = msg; if(bc) bc.postMessage(msg); if(conn && conn.open) conn.send(msg); },
+    destroy(){ dead = true; clearTimeout(retry); try{ peer && peer.destroy(); }catch(e){} try{ bc && bc.close(); }catch(e){} }
+  };
+}
+
+/* =================== MODO TV =================== */
+let tvState = null, lastFx = null, strikeTimer = null;
+function startTv(){
+  audio(); // desbloquea el audio con el toque del usuario
+  document.documentElement.requestFullscreen?.().catch(()=>{});
+  let code = sessionStorage.getItem("lge_tvcode") || String(Math.floor(1000+Math.random()*9000));
+  let link;
+  const begin = () => {
+    sessionStorage.setItem("lge_tvcode", code);
+    $("codeTxt").textContent = code;
+    const url = location.origin + location.pathname + "?code=" + code;
+    if(window.qrcode && location.protocol.startsWith("http")){
+      const qr = qrcode(0,"M"); qr.addData(url); qr.make();
+      $("qr").innerHTML = qr.createSvgTag({cellSize:6, margin:2, scalable:true});
+    }
+    show("lobby");
+    link = makeTvLink(code, onTvMsg, (st, n) => {
+      if(st === "taken"){ link.destroy(); code = String(Math.floor(1000+Math.random()*9000)); begin(); return; }
+      const msg = st==="listo" ? "Esperando al teléfono…" : st==="conectado" ? (n ? `📱 ${n} control(es) conectado(s)` : "Esperando al teléfono…") : st;
+      $("lobbyMsg").textContent = msg;
+      $("tvStatus").textContent = msg + " · código " + code;
+    });
+  };
+  begin();
+}
+function onTvMsg(m){
+  if(!m || m.type !== "state") return;
+  if(tvState && m.state.v <= tvState.v && m.state.sid === tvState.sid) return; // duplicado
+  tvState = m.state;
+  renderTv(m.state, m.q);
+}
+function renderTv(st, q){
+  show("tv"); $("tvStatus").classList.remove("hidden");
+  st.teams.forEach((t,i) => { $("t"+i).querySelector(".n").textContent = t.name; $("t"+i).querySelector(".s").textContent = t.score; });
+  $("question").textContent = q.q;
+  $("bankV").textContent = bank(st, q);
+  $("mult").textContent = st.mult > 1 ? (st.mult===2 ? "PUNTOS DOBLES" : "PUNTOS TRIPLES") : "";
+  const board = $("board");
+  const key = st.sid + ":" + st.qi + ":" + q.q;
+  if(board.dataset.key !== key){
+    board.dataset.key = key; board.innerHTML = "";
+    for(let i=0;i<8;i++){
+      const a = q.a[i];
+      const d = document.createElement("div");
+      d.className = "slot" + (a ? "" : " empty");
+      d.innerHTML = `<div class="card"><div class="face front"><div class="num">${i+1}</div></div>
+        <div class="face back"><span class="t"></span><span class="pts"></span></div></div>`;
+      if(a){ d.querySelector(".t").textContent = a[0]; d.querySelector(".pts").textContent = a[1]; }
+      board.appendChild(d);
+    }
+  }
+  [...board.children].forEach((d,i) => {
+    d.classList.toggle("open", !!st.revealed[i]);
+    d.querySelector(".back").classList.toggle("nocount", st.revealed[i]===2);
+  });
+  $("winner").classList.toggle("hidden", !st.winner);
+  if(st.winner){
+    const [a,b] = st.teams;
+    $("winner").innerHTML = a.score===b.score ? `¡EMPATE!<br>${a.score} – ${b.score}` :
+      `🏆<br>¡GANA ${escapeHtml((a.score>b.score?a:b).name)}!<br><span style="font-size:4vw">${Math.max(a.score,b.score)} puntos</span>`;
+  }
+  // efectos
+  if(st.fx && st.fx.id !== lastFx){
+    const first = lastFx === null; lastFx = st.fx.id;
+    if(!first) playFx(st.fx);
+  }
+}
+function playFx(fx){
+  if(fx.k === "ding") SFX.ding();
+  if(fx.k === "win") SFX.win();
+  if(fx.k === "award"){ SFX.award(); const t=$("t"+fx.team); t.classList.add("flash"); setTimeout(()=>t.classList.remove("flash"),1500); }
+  if(fx.k === "strike"){
+    SFX.buzz();
+    $("strikes").innerHTML = "<span>✖</span>".repeat(Math.max(1,fx.n));
+    $("strikes").classList.add("show");
+    clearTimeout(strikeTimer); strikeTimer = setTimeout(()=>$("strikes").classList.remove("show"), 1600);
+  }
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* =================== MODO CONTROL (teléfono) =================== */
+let ctlLink = null;
+function startCtl(code){
+  code = String(code||"").trim();
+  if(!/^\d{4}$/.test(code)){ $("joinMsg").textContent = "El código tiene 4 números."; return; }
+  localStorage.setItem("lge_code", code);
+  try{ S = JSON.parse(localStorage.getItem("lge_state")); }catch(e){ S = null; }
+  if(!S || !S.teams) S = newState();
+  if(!S.sid) S.sid = Math.random().toString(36).slice(2);
+  fixOrder();
+  ctlLink && ctlLink.destroy();
+  ctlLink = makeCtlLink(code, (ok, msg) => {
+    $("connPill").textContent = ok ? "TV conectada" : (msg || "desconectado");
+    $("connPill").classList.toggle("on", ok);
+    if(ok) push();
+  });
+  $("codePill").textContent = "código " + code;
+  history.replaceState(null, "", location.pathname + "?code=" + code);
+  show("ctl");
+  push();
+}
+function fixOrder(){
+  const n = loadQuestions().length;
+  if(!Array.isArray(S.order) || S.order.length !== n || S.order.some(i => i >= n)) { S.order = [...Array(n).keys()]; S.qi = 0; S.revealed = []; }
+  if(S.qi >= n) S.qi = 0;
+}
+function push(fx){
+  S.v++;
+  if(fx) S.fx = {...fx, id: S.sid + "-" + S.v};
+  localStorage.setItem("lge_state", JSON.stringify(S));
+  ctlLink && ctlLink.send({type:"state", state:S, q:curQ()});
+  renderCtl();
+}
+function renderCtl(){
+  const q = curQ();
+  S.teams.forEach((t,i) => {
+    if(document.activeElement !== $("n"+i)) $("n"+i).value = t.name;
+    $("s"+i).textContent = t.score;
+    $("award"+i).textContent = "➜ " + t.name;
+  });
+  $("roundLbl").textContent = `Pregunta ${S.qi+1} de ${S.order.length}`;
+  $("qText").textContent = q.q;
+  $("bankC").textContent = bank(S, q) + (S.awarded ? " (ya entregado)" : "");
+  const list = $("ansList"); list.innerHTML = "";
+  q.a.forEach(([t,p],i) => {
+    const b = document.createElement("button");
+    b.className = "ans" + (S.revealed[i] ? " r"+S.revealed[i] : "");
+    b.innerHTML = `<span>${i+1}. ${escapeHtml(t)}</span><span>${p}</span>`;
+    b.onclick = () => {
+      if(S.revealed[i]){ S.revealed[i] = 0; push(); }
+      else { S.revealed[i] = S.awarded ? 2 : 1; push({k:"ding"}); }
+    };
+    list.appendChild(b);
+  });
+  $("xs").textContent = "✖".repeat(S.strikes);
+  [...$("multRow").children].forEach(b => b.classList.toggle("sel", +b.dataset.m === S.mult));
+}
+function goTo(i){
+  const n = S.order.length;
+  S.qi = (i + n) % n; S.revealed = []; S.strikes = 0; S.awarded = false; S.winner = false;
+  push();
+}
+
+/* =================== Preguntas personalizadas =================== */
+function parseCustom(txt){
+  return txt.split(/\n\s*\n/).map(block => {
+    const lines = block.split("\n").map(l=>l.trim()).filter(Boolean);
+    if(lines.length < 2) return null;
+    const a = lines.slice(1, 9).map(l => {
+      const m = l.match(/^(.*?)[,;:\-–]\s*(\d+)\s*$/);
+      return m ? [m[1].trim(), +m[2]] : [l, 0];
+    });
+    a.sort((x,y) => y[1]-x[1]);
+    return {q: lines[0], a};
+  }).filter(Boolean);
+}
+function toText(qs){ return qs.map(q => [q.q, ...q.a.map(([t,p]) => `${t}, ${p}`)].join("\n")).join("\n\n"); }
+
+/* =================== Eventos =================== */
+$("goTv").onclick = startTv;
+$("goCtl").onclick = () => { show("join"); $("codeIn").value = localStorage.getItem("lge_code") || ""; $("codeIn").focus(); };
+$("joinBtn").onclick = () => startCtl($("codeIn").value);
+$("codeIn").onkeydown = e => { if(e.key === "Enter") startCtl($("codeIn").value); };
+
+$("strike").onclick = () => { S.strikes = Math.min(3, S.strikes+1); push({k:"strike", n:S.strikes}); };
+$("clearX").onclick = () => { S.strikes = 0; push(); };
+[0,1].forEach(i => {
+  $("award"+i).onclick = () => {
+    if(S.awarded){ if(!confirm("Ya se entregaron los puntos de esta pregunta. ¿Entregar otra vez?")) return; }
+    const pts = bank(S, curQ());
+    S.teams[i].score += pts; S.awarded = true;
+    push({k:"award", team:i});
+  };
+  $("n"+i).oninput = e => { S.teams[i].name = e.target.value || ("Equipo "+(i+1)); push(); };
+});
+$("multRow").onclick = e => { const m = +e.target.dataset.m; if(m){ S.mult = m; push(); } };
+$("nextQ").onclick = () => goTo(S.qi+1);
+$("prevQ").onclick = () => goTo(S.qi-1);
+$("revealAll").onclick = () => { curQ().a.forEach((_,i) => { if(!S.revealed[i]) S.revealed[i] = 2; }); push(); };
+document.querySelectorAll("[data-adj]").forEach(b => b.onclick = () => {
+  const [t,d] = b.dataset.adj.split(",").map(Number); S.teams[t].score = Math.max(0, S.teams[t].score + d); push();
+});
+$("sndDing").onclick = () => push({k:"ding"});
+$("showWinner").onclick = () => { S.winner = !S.winner; push(S.winner ? {k:"win"} : null); };
+$("shuffle").onclick = () => {
+  for(let i=S.order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [S.order[i],S.order[j]]=[S.order[j],S.order[i]]; }
+  goTo(0);
+};
+$("resetGame").onclick = () => {
+  if(!confirm("¿Reiniciar puntajes y volver a la primera pregunta?")) return;
+  const names = S.teams.map(t=>t.name), sid = S.sid, v = S.v;
+  S = newState(); S.sid = sid; S.v = v; names.forEach((n,i)=>S.teams[i].name=n); push();
+};
+$("saveQ").onclick = () => {
+  const qs = parseCustom($("customQ").value);
+  if(!qs.length){ alert("No encontré preguntas. Revisa el formato."); return; }
+  localStorage.setItem("lge_questions", JSON.stringify(qs));
+  fixOrder(); S.order = [...Array(qs.length).keys()]; goTo(0);
+  alert(`Listo: ${qs.length} pregunta(s) cargada(s).`);
+};
+$("defaultQ").onclick = () => {
+  localStorage.removeItem("lge_questions"); $("customQ").value = toText(DEFAULT_QUESTIONS);
+  S.order = [...Array(DEFAULT_QUESTIONS.length).keys()]; goTo(0);
+};
+$("leave").onclick = () => { ctlLink && ctlLink.destroy(); ctlLink = null; history.replaceState(null,"",location.pathname); show("join"); };
+document.querySelector("#ctl details").addEventListener("toggle", e => {
+  if(e.target.open && !$("customQ").value) $("customQ").value = toText(loadQuestions());
+});
+// En la TV: tocar la pantalla desbloquea el sonido si el navegador lo bloqueó
+document.addEventListener("click", () => { if(AC) audio(); });
+
+/* =================== Arranque =================== */
+if(params.has("code")){ show("join"); $("codeIn").value = params.get("code"); startCtl(params.get("code")); }
+else if(params.has("tv")) { show("home"); }
+else show("home");
+</script>
+</body>
+</html>
