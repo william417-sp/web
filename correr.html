@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es-PR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dónde corro</title>
+<meta name="description" content="Rutas para correr en Puerto Rico cada fin de semana, según tu plan y el clima.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#16b3b0,#06474d);--deep:light-dark(#06343a,#e6fbf8);--sand:light-dark(#fff0c2,#d9c48c);
+--bg:light-dark(#fff,#04262b);--ink:light-dark(#0a2a2f,#e9f7f5);--barra:light-dark(#16b3b0,#2a9a98);--soft:light-dark(#4a656a,#a3c2c1);
+--line:light-dark(#d5e3e2,#1d4a50);--hot:light-dark(#c9184a,#ff6f91);--onhot:light-dark(#fff,#2b0410);--wash:light-dark(#e9f8f6,#0a363c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;font-weight:800;font-stretch:80%;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;font-weight:800;font-stretch:80%}
+h3{font-size:21px;line-height:1.2;font-weight:700}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+header{background:var(--sea);color:var(--deep);padding-block:18px 28px}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand{font-weight:700}
+.week{display:flex;align-items:center;gap:6px}
+.week button{width:44px;height:44px;border:0;border-radius:50%;background:transparent;font-size:24px}
+.week button:disabled{opacity:.35;cursor:default}
+.days{display:flex;gap:8px;margin-bottom:20px}
+.days button{flex:1;max-width:260px;min-height:56px;padding:8px 14px;text-align:start;border:2px solid var(--deep);border-radius:12px;background:transparent;line-height:1.25}
+.days b{display:block}
+.days [aria-pressed=true]{background:var(--deep);color:light-dark(#fff,#06343a)}
+.sub{margin-top:8px;max-width:62ch}
+.map{display:block;width:100%;height:auto;margin-top:18px}
+.map .isla{fill:var(--sand)}
+.map g.pin{cursor:pointer}
+.map text{font-size:21px;font-weight:700;fill:var(--deep)}
+main{padding-block:32px 56px}
+.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:32px}
+label{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+select,input,.btn{min-height:46px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px;width:100%}
+.btn,a.btn{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;width:auto}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.pick{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px 44px;padding-bottom:36px;border-bottom:1.5px solid var(--line)}
+.pick h2{font-size:clamp(30px,4.5vw,42px);margin-block:2px 10px}
+.how{font-size:19px;line-height:1.4;font-weight:600;margin-bottom:12px}
+.muted{color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.nums b{display:block;font-size:clamp(24px,4vw,34px);line-height:1.1;font-weight:800;font-stretch:80%}
+.nums span{font-size:14px;color:var(--soft)}
+.warn{color:var(--hot);font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.hours{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px}
+.hours button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:190px;border:0;padding:0;background:none;font-size:13px;line-height:1.1;border-radius:6px}
+.hours i{display:block;width:100%;background:var(--barra);border-radius:5px 5px 0 0}
+.hours .on i{background:var(--hot)}
+.hours .on{font-weight:800}
+.hours small{font-size:13px;color:var(--soft)}
+.cap{font-size:14px;color:var(--soft);margin-top:8px}
+.list{list-style:none;margin:14px 0 0;padding:0}
+.list button{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:4px 14px;align-items:center;width:100%;padding:14px 8px;border:0;border-bottom:1.5px solid var(--line);background:none;text-align:start}
+.list button:hover,.list [aria-pressed=true]{background:var(--wash)}
+.score{font-size:26px;font-weight:800;font-stretch:80%}
+.list .w{text-align:end;font-size:15px}
+section+section{margin-top:44px}
+details{border-top:1.5px solid var(--line);padding-block:14px}
+details:last-of-type{border-bottom:1.5px solid var(--line)}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details>*+*{margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row input{flex:1 1 260px;width:auto}
+code{overflow-wrap:anywhere;background:var(--wash);padding:1px 5px;border-radius:4px}
+#msg{margin-bottom:20px}#msg:empty{display:none}
+@media(max-width:760px){.pick{grid-template-columns:minmax(0,1fr)}.map text{font-size:32px}.hours{gap:2px}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><span class="brand">Dónde corro</span>
+    <div class="week"><button id="prev" aria-label="Fin de semana anterior">‹</button><span id="wk"></span><button id="next" aria-label="Próximo fin de semana">›</button></div></div>
+  <div class="days" id="days"></div>
+  <h1 id="title"></h1><p class="sub" id="sub"></p>
+  <svg class="map" id="map" viewBox="20 -6 790 268" role="img" aria-label="Mapa de Puerto Rico con las rutas"></svg>
+</div></header>
+<main class="in">
+  <p id="msg" role="status"></p>
+  <div class="bar">
+    <label>Distancia (km)<input id="km" type="number" inputmode="decimal" min="1" max="50" step="0.1"></label>
+    <label>Tipo<select id="kind"><option value="easy">Suave / Zona 2</option><option value="long">Long run</option><option value="intervals">Intervalos</option><option value="race">Carrera</option><option value="rest">Descanso</option></select></label>
+    <label>Salida<select id="hour"></select></label>
+    <label>Ritmo por km<select id="pace"></select></label>
+    <label>Temperatura<select id="unit"><option value="F">°F</option><option value="C">°C</option></select></label>
+    <label>Salgo desde<select id="home"></select></label>
+  </div>
+  <section class="pick" id="pick" aria-live="polite"></section>
+  <section><h2>Todas las rutas para este día</h2><p class="muted" id="order"></p><ol class="list" id="list"></ol></section>
+  <section>
+    <h2 style="margin-bottom:14px">Tu calendario</h2>
+    <p id="calstate" style="margin-bottom:14px"></p>
+    <details id="gdet"><summary>Conectar Google Calendar</summary>
+      <p>Una sola vez, necesitas un ID de cliente de Google (es gratis y no es secreto):</p>
+      <ol><li>En <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com">Google Cloud</a>, crea un proyecto y activa <b>Google Calendar API</b>.</li>
+      <li>Configura la pantalla de consentimiento y añade tu correo como usuario de prueba.</li>
+      <li>Crea un ID de cliente OAuth de tipo <b>Aplicación web</b>, con este origen de JavaScript autorizado: <code id="origin"></code></li>
+      <li>Pega el ID aquí y conecta.</li></ol>
+      <div class="row"><input id="cid" aria-label="ID de cliente de Google" placeholder="…apps.googleusercontent.com" autocomplete="off" spellcheck="false"><button class="btn" id="gbtn">Conectar y leer mi plan</button></div>
+      <p class="muted">Solo lectura. Tu plan se guarda en este navegador y no se envía a ningún otro sitio.</p>
+    </details>
+    <details><summary>Borrar mis datos de este navegador</summary><p>Quita el plan, tus cambios y el ID de Google guardados aquí.</p><button class="btn alt" id="wipe">Borrar</button></details>
+    <p class="cap">Clima: <a href="https://open-meteo.com/">Open-Meteo</a>. Las distancias son aproximadas, tomadas de guías públicas. Confirma accesos y horarios antes de salir.</p>
+  </section>
+</main>
+<script>
+{
+/* ---------- Rutas. tipo "lineal": km = largo de una sola ida; "vuelta": km = circuito completo ---------- */
+const ROUTES=[
+ {id:'pinones',n:'Tablado de Piñones',t:'Loíza',la:18.452,lo:-65.975,tipo:'lineal',km:9.7,asc:1,piso:'Tablado y pavimento, sin carros',nota:'De las mejores para fondos. Lleva agua para el regreso.'},
+ {id:'bayamon',n:'Paseo Lineal Río Bayamón',t:'Bayamón',la:18.405,lo:-66.155,tipo:'lineal',km:9,asc:1,abre:5.5,cierra:21,piso:'Pavimento, vía aparte para corredores',nota:'Va de la PR-177 a la PR-22, junto al río.'},
+ {id:'isabela',n:'Paseo Lineal Costero',t:'Isabela',la:18.514,lo:-67.045,tipo:'lineal',km:6.4,asc:1,piso:'Pavimento y tramos de tablado',nota:'De Villa Pesquera a Jobos y el Pozo de Jacinto, por la costa.'},
+ {id:'mayaguez',n:'Paseo del Litoral',t:'Mayagüez',la:18.203,lo:-67.153,tipo:'lineal',km:2.5,asc:1,piso:'Pavimento frente a la bahía',nota:'Corto y plano: bueno para intervalos.'},
+ {id:'guancha',n:'La Guancha',t:'Ponce',la:17.967,lo:-66.613,tipo:'vuelta',km:7.2,asc:1,piso:'Carretera plana',nota:'Frente al Caribe. Confirma si el tablado está abierto.'},
+ {id:'carolina',n:'Parque Julia de Burgos',t:'Carolina',la:18.387,lo:-65.965,tipo:'vuelta',km:8,asc:1,abre:6,cierra:20,piso:'Pista para trotar, con árboles',nota:'Una guía le da unas 5 millas y otra unas 4. Guíate por tu reloj.'},
+ {id:'condado',n:'Condado y la Laguna',t:'San Juan',la:18.457,lo:-66.079,tipo:'vuelta',km:6.9,asc:2,piso:'Acera, con cruces de calle',nota:'Vuelta urbana entre la laguna y la Isleta.'},
+ {id:'sanjuan',n:'Viejo San Juan y Paseo del Morro',t:'San Juan',la:18.467,lo:-66.117,tipo:'vuelta',km:11.3,asc:3,piso:'Acera, adoquines y cuestas',nota:'La más bonita para un día suave. Los adoquines resbalan mojados.'},
+ {id:'luquillo',n:'La Pared',t:'Luquillo',la:18.377,lo:-65.716,tipo:'vuelta',km:5.1,asc:1,piso:'Calle costera',nota:'Ruta corta frente a la playa.'},
+ {id:'fajardo',n:'Vuelta de Villa Marina',t:'Fajardo',la:18.338,lo:-65.637,tipo:'vuelta',km:11,asc:3,piso:'Carretera, con carros',nota:'Unos 130 m de subida en total.'},
+ {id:'guanica',n:'Fuerte Caprón, Bosque Seco',t:'Guánica',la:17.962,lo:-66.892,tipo:'lineal',km:5,asc:4,trail:1,piso:'Sendero de tierra y piedra',nota:'Casi sin sombra ni agua. El largo cambia según la entrada; confirma a qué hora abren.'}
+];
+const TOWNS={'':['Cualquier sitio'],gps:['Mi ubicación actual'],sj:['San Juan',18.40,-66.06],bay:['Bayamón',18.39,-66.16],car:['Carolina',18.38,-65.96],cag:['Caguas',18.23,-66.04],hum:['Humacao',18.15,-65.83],faj:['Fajardo',18.33,-65.65],are:['Arecibo',18.47,-66.72],agu:['Aguadilla',18.43,-67.15],may:['Mayagüez',18.20,-67.14],pon:['Ponce',18.01,-66.61],gua:['Guayama',17.98,-66.11]};
+const ISLA='M761 178L757 175L752 176L745 179L715 187L709 189L701 187L689 188L678 187L673 175L678 175L681 175L688 174L696 172L703 168L708 163L711 161L741 156L746 157L760 162L779 162L785 164L789 169L785 170L775 170L772 171L766 176L763 178L761 178ZM787 112L782 104L766 89L766 88L775 88L786 90L796 95L800 101L798 101L794 101L797 104L793 104L790 103L787 101L787 99L785 99L787 105L789 108L787 112ZM653 112L652 117L655 120L659 122L663 119L663 122L663 126L668 132L664 135L663 138L660 138L656 133L652 133L651 137L655 142L651 145L647 144L640 141L633 143L626 146L619 148L612 151L606 157L593 178L592 189L586 196L585 197L575 199L574 201L577 214L570 220L556 229L536 236L528 236L519 234L511 233L507 234L495 239L492 239L481 239L473 241L451 252L447 253L443 253L439 253L436 255L433 252L433 251L433 249L437 248L439 246L436 244L433 241L425 248L421 249L415 248L406 247L402 246L400 243L399 241L396 239L392 236L388 235L383 235L373 238L362 245L355 244L347 239L342 231L335 227L328 228L322 229L318 231L313 232L300 233L296 235L292 238L288 239L281 235L279 237L276 239L274 234L268 233L251 235L248 234L238 230L222 230L222 225L218 223L214 224L209 227L209 230L214 230L210 237L202 241L194 243L186 244L173 244L168 245L164 244L162 244L161 246L160 249L160 252L153 251L147 247L139 239L131 238L123 237L113 237L108 235L102 239L97 243L90 244L86 243L73 242L64 238L60 241L62 250L58 250L53 241L51 237L51 226L61 222L64 220L67 220L69 218L71 215L69 213L65 211L61 212L56 209L56 202L58 199L62 196L61 192L60 185L64 181L64 168L67 153L69 150L73 147L75 143L73 139L68 134L62 115L58 108L50 105L43 104L36 92L34 87L30 79L31 76L42 73L50 70L57 66L62 63L72 56L73 47L69 40L68 30L75 20L94 15L114 16L128 22L168 30L207 24L213 25L228 31L233 31L248 27L269 25L280 26L290 31L296 29L320 29L336 34L368 27L398 37L415 31L435 38L439 35L444 35L447 39L448 41L451 43L455 41L458 37L462 38L461 43L469 47L469 51L471 56L477 56L491 52L491 49L484 49L477 45L471 39L467 35L492 43L497 44L503 45L508 47L514 44L517 39L526 41L543 45L549 41L554 43L559 46L570 49L577 53L584 60L588 58L592 54L593 55L593 57L592 59L590 62L593 62L597 60L600 58L606 68L612 71L618 68L627 76L641 77L648 72L651 70L653 68L658 68L658 71L653 91L652 108L653 112Z';
+const KINDS={easy:'corrida suave',long:'long run',intervals:'intervalos',race:'carrera',rest:'descanso'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('correr.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('correr.'+k,JSON.stringify(v))}catch{}}};
+const n1=x=>(Math.round(x*10)/10).toString();
+const hh=h=>{const H=Math.floor(h),m=Math.round((h-H)*60);return `${H%12||12}:${String(m).padStart(2,'0')} ${H<12?'AM':'PM'}`};
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico'}).format(new Date());
+const D=s=>new Date(s+'T12:00:00Z');
+const add=(s,n)=>{const d=D(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const fmt=(s,o)=>new Intl.DateTimeFormat('es-PR',{timeZone:'UTC',...o}).format(D(s));
+
+/* ---------- Leer el plan: cada evento es [fecha, hora|null, título, detalle, esDeRunna] ---------- */
+const PACE=()=>S.pace;
+function read(ev){
+  const [date,start,title,detail='',runna]=ev,all=title+' '+detail;
+  if(/View in the Runna app/i.test(detail))return null;            // actividad ya completada
+  if(/descanso|\brest\b/i.test(title))return{date,kind:'rest',title};
+  if(!runna&&!/\b(run|running|runna|correr|corrida|carrera|race|trote|marat[oó]n|intervalos?|intervals?|\d+k)\b/i.test(title))return null;
+  const kind=/long|larga|fondo/i.test(title)?'long':/\brace\b|carrera|marat|\b\d+k\b/i.test(title)?'race':/interval|hiit|sprint|tempo/i.test(all)?'intervals':'easy';
+  let m=all.match(/(\d+(?:[.,]\d+)?)\s*(km|k|mi|millas?|miles)\b/i),km=m?parseFloat(m[1].replace(',','.'))*(/^m/i.test(m[2])?1.609:1):0,est=false;
+  if(!km&&(m=detail.match(/(\d+)\s*[-–]\s*(\d+)\s*min/i))){km=(+m[1]+ +m[2])/2/PACE();est=true}
+  return{date,start,title,kind,km:km?Math.round(km*10)/10:0,est};
+}
+function dayPlan(date){
+  const evs=S.plan.filter(e=>e[0]===date).map(read).filter(Boolean),runs=evs.filter(e=>e.kind!=='rest');
+  runs.sort((a,b)=>(b.kind==='race')-(a.kind==='race')||!!b.km-!!a.km);
+  const p=runs[0]?{...runs[0]}:evs[0]?{...evs[0]}:{date,kind:'easy',none:true};
+  p.clash=runs.length>0&&evs.some(e=>e.kind==='rest');
+  if(!p.start)p.start=runs.find(r=>r.start)?.start;
+  p.nokm=!p.km;p.km=p.km||(p.kind==='rest'?3:5);p.hour=p.start?Math.max(5,Math.min(18,+p.start.slice(0,2)+(+p.start.slice(3,5))/60)):6;
+  const o=S.over[date];if(o){Object.assign(p,o);p.edited=true;if(o.km)p.nokm=false}
+  return p;
+}
+
+/* ---------- Estado ---------- */
+const S={plan:store.get('plan',[]),synced:store.get('synced',null),over:store.get('over',{}),pace:store.get('pace',7),unit:store.get('unit','F'),home:store.get('home',''),gps:null,wx:null,wxErr:'',week:0,day:null,sel:null};
+const goodPlan=a=>Array.isArray(a)&&a.length<2000&&a.every(e=>Array.isArray(e)&&/^\d{4}-\d\d-\d\d$/.test(e[0])&&(e[1]==null||/^\d\d:\d\d$/.test(e[1]))&&typeof e[2]==='string'&&(e[3]==null||typeof e[3]==='string'));
+if(!goodPlan(S.plan))S.plan=[];
+function fromLink(){                                                // enlace personal: #plan=…
+  if(!location.hash.startsWith('#plan='))return;
+  try{
+    const b=atob(location.hash.slice(6).replace(/-/g,'+').replace(/_/g,'/'));
+    const a=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+    if(!goodPlan(a))throw 0;
+    S.plan=a;S.synced=Date.now();store.set('plan',a);store.set('synced',S.synced);
+  }catch{S.linkErr=true}
+  history.replaceState(null,'',location.pathname+location.search);
+}
+fromLink();
+const weekend=()=>{const t=today(),w=D(t).getUTCDay();const sat=add(t,w===0?-1:6-w);return[add(sat,S.week*7),add(sat,S.week*7+1)]};
+function firstDay(){const ds=weekend(),ok=ds.filter(d=>d>=today());return ok.find(d=>dayPlan(d).kind!=='rest'&&!dayPlan(d).none)||ok[0]||ds[1]}
+
+/* ---------- Clima ---------- */
+async function loadWx(){
+  const c=store.get('wx',null);if(c&&Date.now()-c.at<6*36e5&&c.d?.length===ROUTES.length)S.wx=c;
+  if(S.wx&&Date.now()-S.wx.at<36e5)return draw();
+  try{
+    const q=k=>ROUTES.map(r=>r[k]).join(',');
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${q('la')}&longitude=${q('lo')}&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,uv_index&daily=sunrise&timezone=America%2FPuerto_Rico&forecast_days=16`);
+    if(!r.ok)throw Error(r.status);
+    const d=await r.json();if(!Array.isArray(d)||d.length!==ROUTES.length)throw Error('formato');
+    S.wx={at:Date.now(),d};S.wxErr='';store.set('wx',S.wx);
+  }catch(e){S.wxErr=S.wx?'No pude actualizar el clima; ves el último pronóstico guardado.':'No pude cargar el clima. Las rutas salen ordenadas solo por tu plan.'}
+  draw();
+}
+function wx(i,date,start,hrs){
+  const w=S.wx?.d[i];if(!w)return null;
+  const h=w.hourly,a=h.time.indexOf(date+'T00:00');if(a<0)return null;
+  const A=a+Math.floor(start),B=Math.max(A+1,a+Math.ceil(start+hrs));
+  const g=(k,x,y)=>h[k].slice(x,y).filter(v=>v!=null);
+  const f=g('apparent_temperature',A,B+1),p=g('precipitation_probability',A+1,B+1),t=g('temperature_2m',A,B+1);
+  if(!f.length||!t.length)return null;
+  return{feel:Math.max(...f),temp:t[0],prob:p.length?Math.max(...p):null,mm:g('precipitation',A+1,B+1).reduce((x,y)=>x+y,0),wind:Math.max(0,...g('wind_speed_10m',A,B+1)),uv:Math.max(0,...g('uv_index',A,B+1)),storm:g('weather_code',A,B+1).some(c=>c>=95)};
+}
+const deg=c=>Math.round(S.unit==='F'?c*9/5+32:c)+'°';
+const sunrise=(i,date)=>{const d=S.wx?.d[i]?.daily,k=d?d.time.indexOf(date):-1,s=k<0?null:d.sunrise[k];return s?+s.slice(11,13)+s.slice(14,16)/60:null};
+
+/* ---------- Puntuar ---------- */
+const from=()=>S.home==='gps'?S.gps:TOWNS[S.home]?.[1]?TOWNS[S.home].slice(1):null;
+function dist(r){const o=from();if(!o)return null;const k=Math.PI/180,x=(r.lo-o[1])*k*Math.cos(18.2*k),y=(r.la-o[0])*k;return Math.hypot(x,y)*6371}
+function score(r,i,p,hour){
+  const w=wx(i,p.date,hour,p.km*S.pace/60);let s=100;
+  const laps=p.km/(r.tipo==='lineal'?r.km*2:r.km);
+  if(laps>1)s-=Math.min(24,(laps-1)*8);
+  s-=(r.asc-1)*({intervals:9,long:6,race:4,easy:3,rest:3}[p.kind]);
+  if(p.kind==='intervals'&&/cruces|carros/.test(r.piso))s-=8;
+  const end=hour+p.km*S.pace/60,shut=(r.abre&&hour<r.abre)||(r.cierra&&end>r.cierra);if(shut)s-=40;
+  const sun=sunrise(i,p.date)??6.7,dark=hour<sun-.4;if(dark&&r.trail)s-=30;
+  if(w){s-=Math.max(0,w.feel-24)*2.6+(w.prob||0)*.22+Math.min(18,w.mm*3)+Math.max(0,w.uv-4)*2.5+Math.max(0,w.wind-22)*.8+(w.storm?35:0)}
+  const d=dist(r);if(d)s-=Math.min(30,d*.25);
+  return{r,i,w,d,shut,dark,sun,s:Math.max(0,Math.round(s))};
+}
+function how(r,km){
+  if(r.tipo==='lineal'){const f=2*r.km,n=Math.floor(km/f+.02),x=km-n*f;
+    if(!n)return`Corre ${n1(km/2)} km de ida, vira y regresa.`;
+    return`Haz ${n>1?n+' veces la ida y vuelta completa':'la ida y vuelta completa'} (${n1(n*f)} km)`+(x>.2?` y luego ${n1(x/2)} km más de ida, y regresa.`:'.')}
+  const n=Math.floor(km/r.km+.02),x=km-n*r.km;
+  if(!n)return`La vuelta tiene ${n1(r.km)} km: corre ${n1(km/2)} km, vira y regresa.`;
+  return`Da ${n>1?n+' vueltas':'una vuelta'} (${n1(n*r.km)} km)`+(x>.2?` y añade ${n1(x)} km.`:'.');
+}
+const maps=r=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(`${r.n}, ${r.t}, Puerto Rico`);
+
+/* ---------- Pintar ---------- */
+function draw(){
+  const ds=weekend();if(!ds.includes(S.day)){S.day=firstDay();S.sel=null}
+  const p=dayPlan(S.day),name=fmt(S.day,{weekday:'long'}),Name=name[0].toUpperCase()+name.slice(1);
+  $('wk').textContent=`${fmt(ds[0],{day:'numeric',month:'short'})} al ${fmt(ds[1],{day:'numeric',month:'short'})}`;
+  $('prev').disabled=S.week===0;$('next').disabled=S.week>=8;
+  $('days').innerHTML=ds.map(d=>{const q=dayPlan(d);return`<button data-d="${d}" aria-pressed="${d===S.day}"><b>${esc(fmt(d,{weekday:'long',day:'numeric'}))}</b>${q.none&&!q.edited?'Sin plan':q.kind==='rest'?'Descanso':(KINDS[q.kind][0].toUpperCase()+KINDS[q.kind].slice(1))+(q.nokm?'':`, ${n1(q.km)} km`)}</button>`}).join('');
+  const ranked=ROUTES.map((r,i)=>score(r,i,p,p.hour)).sort((a,b)=>b.s-a.s);
+  const cur=ranked.find(x=>x.r.id===S.sel)||ranked[0],r=cur.r,w=cur.w,hrs=p.km*S.pace/60;
+  $('title').textContent=p.kind==='rest'?`${Name}: toca descanso`:p.kind==='race'?`${Name}: día de carrera`:p.none&&!p.edited?`${Name}: ${r.n}, ${r.t}`:`${Name}: ${n1(p.km)} km en ${r.n}, ${r.t}`;
+  const bits=[];
+  if(p.title&&!p.edited)bits.push(`En tu calendario: “${p.title.replace(/^\P{L}+/u,'')}”.`);
+  if(p.edited)bits.push('Ajustado por ti.');
+  if(p.none&&!p.edited)bits.push('No veo una corrida en tu plan para este día. Pon la distancia abajo.');
+  if(p.est&&!p.edited)bits.push(`La distancia es un estimado a partir del tiempo, a ${paceTxt(S.pace)} por km.`);
+  if(p.kind==='race')bits.push('Si tu carrera tiene lugar fijo, usa la ruta más cercana para ver el clima.'+(p.nokm?' El calendario no dice la distancia.':''));
+  if(p.kind==='rest')bits.push('Si quieres salir igual, aquí tienes opciones cortas.');
+  if(p.clash)bits.push('Ojo: otro evento de ese día dice descanso.');
+  $('sub').textContent=bits.join(' ');
+  const xy=q=>[((q.lo+67.35)*Math.cos(18.2*Math.PI/180)*400),((18.56-q.la)*400)];
+  const dots=ranked.filter(x=>x!==cur).map(x=>{const[a,b]=xy(x.r);return`<g class="pin" data-r="${x.r.id}"><title>${esc(x.r.n)}</title><circle cx="${a}" cy="${b}" r="16" fill="transparent"/><circle cx="${a}" cy="${b}" r="7" fill="var(--sea)" stroke="light-dark(#06343a,#04262b)" stroke-width="3"/></g>`}).join('');
+  const[a,b]=xy(r),south=b>150;
+  $('map').innerHTML=`<path class="isla" d="${ISLA}"/>${dots}<circle cx="${a}" cy="${b}" r="13" fill="light-dark(#c9184a,#c9184a)" stroke="#fff" stroke-width="4"/><text style="fill:#06343a" x="${Math.max(140,Math.min(640,a))}" y="${south?b-26:b+74}" text-anchor="middle">${esc(r.t)}</text>`;
+  const act=document.activeElement;
+  if(act!==$('km'))$('km').value=n1(p.km);$('kind').value=p.kind;$('hour').value=p.hour;
+  if($('hour').value===''){$('hour').add(new Option(hh(p.hour),p.hour));$('hour').value=p.hour}
+  // horas
+  const H=[...Array(14)].map((_,k)=>{const h=k+5;return{h,...score(r,cur.i,p,h)}});
+  const have=H.filter(x=>x.w),best=have.filter(x=>!x.shut).sort((x,y)=>y.s-x.s)[0];
+  const lo=Math.min(...have.map(x=>x.w.feel))-4,hi=Math.max(...have.map(x=>x.w.feel));
+  const bars=have.length?`<h3>Mejor hora para salir</h3><p class="muted" style="margin-bottom:10px">${best?(best.s>cur.s+3?`Mejor a las ${hh(best.h)} que a las ${hh(p.hour)}.`:`Las ${hh(p.hour)} está bien.`):''} Sensación más alta y prob. de lluvia durante tu corrida.</p>
+   <div class="hours">${H.map(x=>`<button data-h="${x.h}" class="${x.h===Math.floor(p.hour)?'on':''}" aria-label="Salir a las ${hh(x.h)}${x.w?`, sensación ${deg(x.w.feel)}, lluvia ${x.w.prob??'sin dato'} por ciento`:''}">${x.w?`<span>${deg(x.w.feel)}</span><i style="height:${14+96*(x.w.feel-lo)/(hi-lo||1)}px"></i><small>${x.w.prob==null?'–':Math.round(x.w.prob)}</small>`:'–'}<span>${x.h%12||12}${x.h<12?'a':'p'}</span></button>`).join('')}</div>
+   <p class="cap">Barra: sensación térmica. Debajo: % de lluvia y hora de salida. Toca una hora para cambiarla.</p>`
+   :`<h3>${S.wx?'Todavía no hay pronóstico para este día':S.wxErr?'Sin clima por ahora':'Cargando el clima…'}</h3><p class="muted">${S.wx?'El pronóstico llega a 16 días. Vuelve más cerca de la fecha.':S.wxErr?'<button class="btn alt" id="retry" style="margin-top:12px">Intentar otra vez</button>':''}</p>`;
+  const alerts=[];
+  if(w?.storm)alerts.push('Posibles tronadas a esa hora.');
+  if(w&&w.feel>=32)alerts.push('Calor fuerte: baja el ritmo e hidrátate.');
+  if(cur.shut)alerts.push(`Horario publicado: ${hh(r.abre)} a ${hh(r.cierra)}.`);
+  if(cur.dark)alerts.push(`A las ${hh(p.hour)} estará oscuro; amanece como a las ${hh(cur.sun)}. Lleva luz.`);
+  $('pick').innerHTML=`<div><p class="muted">${cur===ranked[0]?'La mejor opción':'Tu selección'} · ${esc(r.t)}</p><h2>${esc(r.n)}</h2><p class="how">${how(r,p.km)}</p>
+   ${w?`<div class="nums"><div><b>${deg(w.temp)}</b><span>al salir</span></div><div><b>${deg(w.feel)}</b><span>sensación máx.</span></div><div><b>${w.prob==null?'–':Math.round(w.prob)+'%'}</b><span>lluvia</span></div><div><b>${Math.round(w.uv)}</b><span>índice UV</span></div></div>`:''}
+   ${alerts.map(t=>`<p class="warn">${t}</p>`).join('')}
+   <p>${esc(r.piso)}. ${esc(r.nota)}</p><p class="muted">Unos ${Math.round(hrs*60)} min a tu ritmo.${w?` Viento hasta ${Math.round(w.wind)} km/h.`:''}${cur.d!=null?` A ${Math.round(cur.d)} km en línea recta.`:''}</p>
+   <div class="links"><a class="btn" href="${maps(r)}" target="_blank" rel="noopener">Abrir en Google Maps</a>${p.edited?'<button class="btn alt" id="undo">Volver a mi plan</button>':''}</div></div><div>${bars}</div>`;
+  $('order').textContent=w?'De mejor a peor según clima, terreno y tu distancia. La nota va de 0 a 100.':'Ordenadas por terreno y tu distancia, sin clima.';
+  $('list').innerHTML=ranked.map(x=>`<li><button data-r="${x.r.id}" aria-pressed="${x===cur}"><span class="score">${x.s}</span><span><b>${esc(x.r.n)}</b><br><span class="muted">${esc(x.r.t)}, ${n1(x.r.km)} km ${x.r.tipo==='lineal'?'de ida':'por vuelta'}${x.d!=null?`, a ${Math.round(x.d)} km`:''}</span></span><span class="w">${x.w?`${deg(x.w.feel)}<br><span class="muted">${x.w.prob==null?'–':Math.round(x.w.prob)+'% lluvia'}</span>`:''}</span></button></li>`).join('');
+  $('msg').textContent=[S.wxErr,S.linkErr?'El enlace con tu plan no se pudo leer.':'',S.note||''].filter(Boolean).join(' ');
+  const last=S.plan.map(e=>e[0]).sort().pop();
+  $('calstate').textContent=S.plan.length?`Plan guardado hasta el ${fmt(last,{day:'numeric',month:'long',year:'numeric'})}. Leído el ${fmt(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico'}).format(S.synced),{day:'numeric',month:'long'})}.`:'Todavía no hay un plan guardado en este navegador.';
+}
+const paceTxt=p=>`${Math.floor(p)}:${String(Math.round(p%1*60)).padStart(2,'0')}`;
+
+/* ---------- Controles ---------- */
+for(let h=5;h<=18;h+=.5)$('hour').add(new Option(hh(h),h));
+for(let s=270;s<=600;s+=15)$('pace').add(new Option(paceTxt(s/60),s/60));
+$('pace').value=[...$('pace').options].reduce((a,o)=>Math.abs(o.value-S.pace)<Math.abs(a-S.pace)?o.value:a,7);
+for(const k in TOWNS)$('home').add(new Option(TOWNS[k][0],k));
+$('unit').value=S.unit;$('home').value=S.home;$('origin').textContent=location.origin;$('cid').value=store.get('cid','');
+const over=o=>{S.over[S.day]={...S.over[S.day],...o};store.set('over',S.over);draw()};
+$('km').onchange=e=>{const v=parseFloat(e.target.value);if(v>=1&&v<=50)over({km:v});e.target.value=n1(dayPlan(S.day).km)};
+$('kind').onchange=e=>over({kind:e.target.value});
+$('hour').onchange=e=>over({hour:+e.target.value});
+$('pace').onchange=e=>{S.pace=+e.target.value;store.set('pace',S.pace);draw()};
+$('unit').onchange=e=>{S.unit=e.target.value;store.set('unit',S.unit);draw()};
+const gps=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(g=>{S.gps=[g.coords.latitude,g.coords.longitude];S.note='';draw()},()=>{S.note='No pude leer tu ubicación. Escoge un pueblo.';S.home='';$('home').value='';draw()}):0;
+$('home').onchange=e=>{S.home=e.target.value;S.sel=null;store.set('home',S.home);if(S.home==='gps')gps();draw()};
+$('prev').onclick=()=>{S.week--;S.day=null;draw()};
+$('next').onclick=()=>{S.week++;S.day=null;draw()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-d],[data-h],[data-r],#undo,#retry');if(!b)return;
+  if(b.dataset.d){S.day=b.dataset.d;S.sel=null;draw()}
+  else if(b.dataset.h){over({hour:+b.dataset.h});document.querySelector(`[data-h="${b.dataset.h}"]`)?.focus()}
+  else if(b.dataset.r){S.sel=b.dataset.r;draw();if(b.closest('#list'))$('pick').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  else if(b.id==='undo'){delete S.over[S.day];store.set('over',S.over);draw()}
+  else{S.wxErr='';draw();loadWx()}
+});
+$('wipe').onclick=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('correr.')).forEach(k=>localStorage.removeItem(k))}catch{}location.reload()};
+
+/* ---------- Google Calendar (solo lectura, sin servidor) ---------- */
+const gerr=t=>{S.note=t;draw();$('msg').scrollIntoView({block:'center'})};
+async function sync(token){
+  const api=async(path,q)=>{const out=[];let t='';do{
+    const r=await fetch(`https://www.googleapis.com/calendar/v3/${path}?${new URLSearchParams({...q,...(t&&{pageToken:t})})}`,{headers:{Authorization:'Bearer '+token}});
+    if(!r.ok)throw Error('Google respondió '+r.status);
+    const j=await r.json();out.push(...(j.items||[]));t=j.nextPageToken}while(t);return out};
+  const cals=(await api('users/me/calendarList',{})).filter(c=>c.primary||/runna|correr|running|fitness|entren/i.test(c.summary||''));
+  const t0=today(),plan=[];
+  for(const c of cals){
+    const runna=/runna/i.test(c.summary||'');
+    for(const e of await api(`calendars/${encodeURIComponent(c.id)}/events`,{singleEvents:'true',orderBy:'startTime',timeMin:add(t0,-1)+'T00:00:00-04:00',timeMax:add(t0,70)+'T00:00:00-04:00',timeZone:'America/Puerto_Rico',maxResults:'250'})){
+      if(!e.start||e.status==='cancelled')continue;
+      const date=e.start.date||e.start.dateTime.slice(0,10),wd=D(date).getUTCDay();if(wd!==0&&wd!==6)continue;
+      const ev=[date,e.start.dateTime?.slice(11,16)??null,e.summary||'',(e.description||'').replace(/<[^>]*>/g,' ').slice(0,1500),runna];
+      if(read(ev))plan.push(ev);
+    }
+  }
+  S.plan=plan;S.synced=Date.now();store.set('plan',plan);store.set('synced',S.synced);S.sel=null;S.day=null;
+  S.note=plan.length?`Listo: leí ${plan.length} eventos de fin de semana.`:'Me conecté, pero no encontré corridas en los próximos fines de semana.';draw();
+}
+let gis;
+const loadGis=()=>gis??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{gis=null;no(Error('No pude cargar el acceso de Google.'))};document.head.append(s)});
+$('gdet').addEventListener('toggle',()=>{if($('gdet').open)loadGis().catch(()=>{})});  // listo antes del clic, para que no se bloquee la ventana
+$('gbtn').onclick=async()=>{
+  const id=$('cid').value.trim();
+  if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(id))return gerr('Ese ID de cliente no parece correcto: debe terminar en .apps.googleusercontent.com.');
+  store.set('cid',id);
+  try{
+    if(!window.google?.accounts)await loadGis();
+    google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/calendar.readonly',
+      callback:r=>r.access_token?sync(r.access_token).catch(e=>gerr('No pude leer el calendario. '+e.message)):gerr('Google no dio permiso para leer el calendario.'),
+      error_callback:()=>gerr('Se cerró la ventana de Google antes de terminar.')}).requestAccessToken();
+  }catch(e){gerr(e.message)}
+};
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#plan=')){fromLink();S.day=null;draw()}});
+if(S.home==='gps')gps();
+draw();loadWx();
+}
+</script>
+</body>
+</html>
