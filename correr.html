@@ -67,6 +67,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .list button:hover,.list [aria-pressed=true]{background:var(--wash)}
 .score{font-size:26px;font-weight:800;font-stretch:80%}
 .list .w{text-align:end;font-size:15px}
+.evs{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px}
+.evs li{padding:14px 0;border-bottom:1.5px solid var(--line)}
+.evs a{display:inline-block;padding-block:8px}
 section+section{margin-top:44px}
 details{border-top:1.5px solid var(--line);padding-block:14px}
 details:last-of-type{border-bottom:1.5px solid var(--line)}
@@ -99,6 +102,7 @@ code{overflow-wrap:anywhere;background:var(--wash);padding:1px 5px;border-radius
   </div>
   <section class="pick" id="pick" aria-live="polite"></section>
   <section><h2>Todas las rutas para este día</h2><p class="muted" id="order"></p><ol class="list" id="list"></ol></section>
+  <section><h2 id="evh">Eventos ese día</h2><p class="muted" id="evs0"></p><ul class="evs" id="evs"></ul></section>
   <section>
     <h2 style="margin-bottom:14px">Tu calendario</h2>
     <p id="calstate" style="margin-bottom:14px"></p>
@@ -210,6 +214,21 @@ function wx(i,date,start,hrs){
 const deg=c=>Math.round(S.unit==='F'?c*9/5+32:c)+'°';
 const sunrise=(i,date)=>{const d=S.wx?.d[i]?.daily,k=d?d.time.indexOf(date):-1,s=k<0?null:d.sunrise[k];return s?+s.slice(11,13)+s.slice(14,16)/60:null};
 
+/* ---------- Eventos (eventos.json, junto a esta página) ---------- */
+const fecha=x=>/^\d{4}-\d\d-\d\d$/.test(x);
+async function loadEv(){
+  try{
+    const r=await fetch('eventos.json',{cache:'no-cache'});if(!r.ok)throw 0;
+    const j=await r.json();if(!fecha(j.actualizado)||!Array.isArray(j.eventos))throw 0;
+    S.ev={at:j.actualizado,l:j.eventos.filter(e=>typeof e?.t==='string'&&fecha(e.ini)&&fecha(e.fin)&&typeof e.pueblo==='string')};
+  }catch{S.evErr=true}
+  draw();
+}
+const evs=d=>(S.ev?.l||[]).filter(e=>e.ini<=d&&d<=e.fin).sort((a,b)=>(b.tipo==='carrera')-(a.tipo==='carrera')||(a.hora||'').localeCompare(b.hora||''));
+const evAt=(r,d)=>evs(d).filter(e=>Array.isArray(e.rutas)&&e.rutas.includes(r.id));
+const evH=e=>/^\d\d:\d\d$/.test(e.hora||'')?hh(+e.hora.slice(0,2)+e.hora.slice(3)/60):'';
+const evUrl=e=>/^https:\/\//.test(e.url||'')?e.url:'https://www.google.com/search?q='+encodeURIComponent(`${e.t} ${e.pueblo} Puerto Rico ${e.ini.slice(0,4)}`);
+
 /* ---------- Puntuar ---------- */
 const from=()=>S.home==='gps'?S.gps:TOWNS[S.home]?.[1]?TOWNS[S.home].slice(1):null;
 function dist(r){const o=from();if(!o)return null;const k=Math.PI/180,x=(r.lo-o[1])*k*Math.cos(18.2*k),y=(r.la-o[0])*k;return Math.hypot(x,y)*6371}
@@ -222,6 +241,7 @@ function score(r,i,p,hour){
   const end=hour+p.km*S.pace/60,shut=(r.abre&&hour<r.abre)||(r.cierra&&end>r.cierra);if(shut)s-=40;
   const sun=sunrise(i,p.date)??6.7,dark=hour<sun-.4;if(dark&&r.trail)s-=30;
   if(w){s-=Math.max(0,w.feel-24)*2.6+(w.prob||0)*.22+Math.min(18,w.mm*3)+Math.max(0,w.uv-4)*2.5+Math.max(0,w.wind-22)*.8+(w.storm?35:0)}
+  if(evAt(r,p.date).some(e=>e.gentio))s-=35;
   const d=dist(r);if(d)s-=Math.min(30,d*.25);
   return{r,i,w,d,shut,dark,sun,s:Math.max(0,Math.round(s))};
 }
@@ -274,13 +294,18 @@ function draw(){
   if(w&&w.feel>=32)alerts.push('Calor fuerte: baja el ritmo e hidrátate.');
   if(cur.shut)alerts.push(`Horario publicado: ${hh(r.abre)} a ${hh(r.cierra)}.`);
   if(cur.dark)alerts.push(`A las ${hh(p.hour)} estará oscuro; amanece como a las ${hh(cur.sun)}. Lleva luz.`);
+  for(const e of evAt(r,p.date))alerts.push(esc(`Ese día: ${e.t}${evH(e)?', '+evH(e):''}.${e.gentio?' Espera mucha gente y posibles cierres de calles.':''}`));
   $('pick').innerHTML=`<div><p class="muted">${cur===ranked[0]?'La mejor opción':'Tu selección'} · ${esc(r.t)}</p><h2>${esc(r.n)}</h2><p class="how">${how(r,p.km)}</p>
    ${w?`<div class="nums"><div><b>${deg(w.temp)}</b><span>al salir</span></div><div><b>${deg(w.feel)}</b><span>sensación máx.</span></div><div><b>${w.prob==null?'–':Math.round(w.prob)+'%'}</b><span>lluvia</span></div><div><b>${Math.round(w.uv)}</b><span>índice UV</span></div></div>`:''}
    ${alerts.map(t=>`<p class="warn">${t}</p>`).join('')}
    <p>${esc(r.piso)}. ${esc(r.nota)}</p><p class="muted">Unos ${Math.round(hrs*60)} min a tu ritmo.${w?` Viento hasta ${Math.round(w.wind)} km/h.`:''}${cur.d!=null?` A ${Math.round(cur.d)} km en línea recta.`:''}</p>
    <div class="links"><a class="btn" href="${maps(r)}" target="_blank" rel="noopener">Abrir en Google Maps</a>${p.edited?'<button class="btn alt" id="undo">Volver a mi plan</button>':''}</div></div><div>${bars}</div>`;
   $('order').textContent=w?'De mejor a peor según clima, terreno y tu distancia. La nota va de 0 a 100.':'Ordenadas por terreno y tu distancia, sin clima.';
-  $('list').innerHTML=ranked.map(x=>`<li><button data-r="${x.r.id}" aria-pressed="${x===cur}"><span class="score">${x.s}</span><span><b>${esc(x.r.n)}</b><br><span class="muted">${esc(x.r.t)}, ${n1(x.r.km)} km ${x.r.tipo==='lineal'?'de ida':'por vuelta'}${x.d!=null?`, a ${Math.round(x.d)} km`:''}</span></span><span class="w">${x.w?`${deg(x.w.feel)}<br><span class="muted">${x.w.prob==null?'–':Math.round(x.w.prob)+'% lluvia'}</span>`:''}</span></button></li>`).join('');
+  $('list').innerHTML=ranked.map(x=>`<li><button data-r="${x.r.id}" aria-pressed="${x===cur}"><span class="score">${x.s}</span><span><b>${esc(x.r.n)}</b><br><span class="muted">${esc(x.r.t)}, ${n1(x.r.km)} km ${x.r.tipo==='lineal'?'de ida':'por vuelta'}${x.d!=null?`, a ${Math.round(x.d)} km`:''}${evAt(x.r,p.date).map(e=>`. <b>${esc(e.t)}</b>`).join('')}</span></span><span class="w">${x.w?`${deg(x.w.feel)}<br><span class="muted">${x.w.prob==null?'–':Math.round(x.w.prob)+'% lluvia'}</span>`:''}</span></button></li>`).join('');
+  const E=evs(S.day),old=S.ev&&(D(today())-D(S.ev.at))/864e5>10;
+  $('evh').textContent=`Eventos el ${fmt(S.day,{weekday:'long',day:'numeric',month:'long'})}`;
+  $('evs0').textContent=S.evErr?'No pude cargar la lista de eventos.':!S.ev?'Cargando eventos…':`${E.length?'':'No tengo eventos anotados para este día. '}Lista revisada el ${fmt(S.ev.at,{day:'numeric',month:'long'})}${old?', así que puede faltar algo':''}. Confirma antes de ir.`;
+  $('evs').innerHTML=E.map(e=>`<li><h3>${esc(e.t)}</h3><span class="muted">${esc([e.tipo?e.tipo[0].toUpperCase()+e.tipo.slice(1):'',evH(e),e.sitio,e.pueblo].filter(Boolean).join(', '))}</span><br><a href="${esc(evUrl(e))}" target="_blank" rel="noopener">Confirmar detalles</a></li>`).join('');
   $('msg').textContent=[S.wxErr,S.linkErr?'El enlace con tu plan no se pudo leer.':'',S.note||''].filter(Boolean).join(' ');
   const last=S.plan.map(e=>e[0]).sort().pop();
   $('calstate').textContent=S.plan.length?`Plan guardado hasta el ${fmt(last,{day:'numeric',month:'long',year:'numeric'})}. Leído el ${fmt(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Puerto_Rico'}).format(S.synced),{day:'numeric',month:'long'})}.`:'Todavía no hay un plan guardado en este navegador.';
@@ -350,7 +375,7 @@ $('gbtn').onclick=async()=>{
 };
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#plan=')){fromLink();S.day=null;draw()}});
 if(S.home==='gps')gps();
-draw();loadWx();
+draw();loadWx();loadEv();
 }
 </script>
 </body>

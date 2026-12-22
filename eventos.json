@@ -1,0 +1,15 @@
+{
+ "actualizado": "2026-12-22",
+ "eventos": [
+  {"t":"San Juan Donde Vive la Navidad","tipo":"familia","ini":"2026-12-18","fin":"2027-01-03","sitio":"Parque Luis Muñoz Marín","pueblo":"San Juan","url":"https://www.miagendapr.com/event/calendario-de-eventos-y-actividades-en-puerto-rico/"},
+  {"t":"Parque Gigante de La Fantasía","tipo":"familia","ini":"2026-12-25","fin":"2026-12-30","hora":"16:00","sitio":"Museo del Niño","pueblo":"Carolina","url":"https://www.miagendapr.com/event/calendario-de-eventos-y-actividades-en-puerto-rico/"},
+  {"t":"Ventana al Jazz","tipo":"música","ini":"2026-12-27","fin":"2026-12-27","hora":"16:30","sitio":"Parque La Ventana al Mar, Condado","pueblo":"San Juan","rutas":["condado"]},
+  {"t":"5K El Molino","tipo":"carrera","ini":"2027-01-03","fin":"2027-01-03","hora":"07:00","pueblo":"Santa Isabel","url":"https://micarrerapr.com/events"},
+  {"t":"5K Héroes de Vida","tipo":"carrera","ini":"2027-01-10","fin":"2027-01-10","pueblo":"Aguadilla","url":"https://www.ahotu.com/calendar/running/puerto-rico"},
+  {"t":"5K Corre por la Esperanza","tipo":"carrera","ini":"2027-01-16","fin":"2027-01-16","hora":"16:30","pueblo":"Hatillo","url":"https://micarrerapr.com/events"},
+  {"t":"Fiestas de la Calle San Sebastián","tipo":"festival","ini":"2027-01-21","fin":"2027-01-24","sitio":"Viejo San Juan","pueblo":"San Juan","rutas":["sanjuan"],"gentio":true,"url":"https://www.discoverpuertorico.com/info/fiestas-de-la-calle-san-sebastian"},
+  {"t":"MiGente 5K Run Series","tipo":"carrera","ini":"2027-01-23","fin":"2027-01-23","hora":"06:30","pueblo":"Canóvanas","url":"https://micarrerapr.com/events/2027-01-23-migente-5k-run-series-las-3-carreras"},
+  {"t":"5K Corre por tus Sueños","tipo":"carrera","ini":"2027-01-24","fin":"2027-01-24","hora":"07:00","pueblo":"Arroyo","url":"https://micarrerapr.com/events"},
+  {"t":"5K Patrulleros","tipo":"carrera","ini":"2027-01-31","fin":"2027-01-31","pueblo":"San Sebastián","url":"https://www.ahotu.com/calendar/running/puerto-rico"}
+ ]
+}
