@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14181f">
+<title>Púlpito</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<style>
+  :root{--bg:#14181f;--panel:#1e242e;--line:#333c4a;--txt:#f2f0ea;--dim:#a4adba;--acc:#e8b04a;--live:#e5484d;--ok:#3fb27f}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;font-weight:600;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;min-height:44px;cursor:pointer}
+  button:active{filter:brightness(1.25)} button:disabled{opacity:.45}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+  button.pri{background:var(--acc);border-color:var(--acc);color:#221a08}
+  button.sel{border-color:var(--acc);color:var(--acc)}
+  button.live{background:var(--live);border-color:var(--live);color:#fff}
+  button.small{padding:6px 11px;font-size:14px}
+  input,textarea,select{font:inherit;width:100%;color:var(--txt);background:#10141a;border:1px solid var(--line);border-radius:10px;padding:11px;min-height:44px}
+  textarea{min-height:220px;resize:vertical}
+  label{display:block;margin:12px 0 0;color:var(--dim);font-size:14px} label>input,label>select,label>textarea{margin-top:4px;color:var(--txt)}
+  label.chk{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--txt)} label.chk input{width:22px;min-height:22px;height:22px;margin:0;accent-color:var(--acc)}
+  [hidden]{display:none!important}
+  h1,h2,h3{line-height:1.15;margin:0} h2{font-size:19px;margin:22px 0 8px}
+  p{margin:8px 0} .dim{color:var(--dim);font-size:14px} .err{color:#ff9a9d}
+  .row{display:flex;gap:8px;flex-wrap:wrap} .row>*{flex:1}
+
+  #inicio{min-height:100%;max-width:440px;margin:auto;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+  #inicio h1{font-size:46px;letter-spacing:-1px} #inicio button{padding:18px;text-align:left} #inicio button small{display:block;font-weight:400;opacity:.8}
+
+  #pantalla{position:fixed;inset:0;background:#000} #pantalla.quieta{cursor:none}
+  #tvCanvas{width:100%;height:100%;object-fit:contain;display:block}
+  #tvLobby{position:absolute;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;gap:6vw;padding:5vw;flex-wrap:wrap}
+  #tvLobby h1{font-size:clamp(28px,4vw,64px)} #tvLobby p{font-size:clamp(16px,1.7vw,28px)}
+  #tvCode{font-size:clamp(40px,7vw,120px);font-weight:800;letter-spacing:.12em;color:var(--acc)}
+  #tvQR svg{display:block;width:min(46vh,70vw);height:auto;background:#fff;border-radius:14px}
+  #tvFull{position:absolute;right:16px;bottom:16px} #pantalla.quieta #tvFull{display:none}
+
+  #control{max-width:680px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(150px + env(safe-area-inset-bottom))}
+  #estado{display:flex;gap:8px;align-items:center;margin-bottom:10px;min-height:44px}
+  #estado .t{flex:1;font-size:14px;min-width:0}
+  .dot{width:10px;height:10px;border-radius:50%;background:#77808d;flex:none} .dot.ok{background:var(--ok)}
+  #aire{background:var(--live);border-radius:6px;padding:3px 9px;font-size:13px;font-weight:700}
+  canvas.prev{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block}
+  .item{border-top:1px solid var(--line);padding:12px 0}
+  .item>.hd{display:flex;align-items:center;gap:8px} .item .hd b{flex:1;overflow-wrap:anywhere} .item .hd span{color:var(--dim);font-size:13px}
+  .slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-top:8px}
+  .slides button{font-size:13px;font-weight:500;text-align:left;padding:8px 10px;min-height:76px;white-space:pre-line;overflow:hidden;display:flex;flex-direction:column;line-height:1.3}
+  .slides button em{font-style:normal;color:var(--acc);font-size:12px} .slides button span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .slides button.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:#30291b}
+  .slides img{width:100%;height:70px;object-fit:cover;border-radius:5px}
+  #abajo{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+  #abajo>div{max-width:652px;margin:auto} #abajo .nav button{padding:14px} #abajo .nav{flex-wrap:nowrap}
+  #tabs{display:flex;margin-top:6px} #tabs button{flex:1;background:none;border:0;color:var(--dim);min-height:44px} #tabs button.sel{color:var(--acc)}
+  #nivel{height:8px;border-radius:4px;background:#10141a;overflow:hidden;margin:10px 0} #nivel i{display:block;height:100%;width:0;background:var(--ok)}
+  @media (orientation:landscape) and (max-height:520px){
+    #control{max-width:none;padding-bottom:76px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+    #tabVivo:not([hidden]){display:grid;grid-template-columns:1.15fr 1fr;gap:0 14px;align-items:start}
+    #tabVivo>canvas{grid-row:1/span 8;position:sticky;top:8px} #tabVivo>:not(canvas){grid-column:2} #tabVivo h2{display:none}
+    #tabPrograma>canvas{width:50%}
+    #abajo{padding-top:6px} #abajo>div{max-width:none;display:flex;gap:12px} #abajo .nav{flex:1} #abajo .nav button{padding:8px} #tabs{flex:1;margin:0}
+    #estado{margin-bottom:4px}
+  }
+  dialog{color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(560px,calc(100vw - 20px));max-height:92dvh;padding:16px} dialog::backdrop{background:#000a}
+  dialog .row{margin-top:14px}
+  #bibPrev{max-height:200px;overflow:auto;white-space:pre-line}
+</style>
+</head>
+<body>
+
+<main id="inicio">
+  <h1>Púlpito</h1>
+  <p class="dim">Letras, Biblia y anuncios en la pantalla de la iglesia. Transmisión en vivo desde el celular.</p>
+  <button class="pri" id="aControl">Este es mi celular<small>Controla la pantalla y transmite</small></button>
+  <button id="aPantalla">Esta es la pantalla<small>Computadora conectada al proyector o la TV</small></button>
+</main>
+
+<section id="pantalla" hidden>
+  <canvas id="tvCanvas" width="1920" height="1080"></canvas>
+  <div id="tvLobby">
+    <div><h1>Conecta tu celular</h1><p>Escanea el código o entra a esta página<br>en el celular y escribe:</p><div id="tvCode"></div><p id="tvEstado" class="dim">Conectando…</p></div>
+    <div id="tvQR"></div>
+  </div>
+  <button id="tvFull">Pantalla completa</button>
+</section>
+
+<section id="control" hidden>
+  <div id="estado"><i class="dot" id="punto"></i><span class="t" id="conTxt">Sin pantalla</span><b id="aire" hidden>EN VIVO</b><button class="small" id="conectar">Conectar</button></div>
+
+  <div id="tabPrograma">
+    <canvas class="prev" id="prevTV" width="640" height="360" aria-label="Lo que se ve en la pantalla"></canvas>
+    <div class="row" id="tvEscenas" style="margin-top:8px"></div>
+    <div id="lista" style="margin-top:14px"></div>
+    <h2>Añadir</h2>
+    <div class="row" id="anadir"></div>
+  </div>
+
+  <div id="tabVivo" hidden>
+    <canvas class="prev" id="prog" width="1280" height="720" aria-label="Lo que se transmite"></canvas>
+    <div class="row" id="stEscenas" style="margin-top:8px"></div>
+    <div id="nivel"><i></i></div>
+    <div class="row"><button id="cam" class="pri">Prender cámara</button><button id="girar" disabled>Cambiar cámara</button><button id="mudo" disabled>Silenciar</button></div>
+    <label>Micrófono<select id="mic"><option value="">El del celular</option></select></label>
+    <p class="dim">Pon el celular horizontal y conectado al cargador. No cambies de app ni bloquees la pantalla mientras transmites.</p>
+    <h2>Transmitir</h2>
+    <button id="vivo" style="width:100%" disabled>Salir en vivo</button>
+    <p id="vivoTxt" class="dim" role="status">Prende la cámara primero.</p>
+  </div>
+
+  <div id="tabAjustes" hidden>
+    <h2>Iglesia</h2>
+    <label>Nombre<input id="aNombre"></label>
+    <label>Fondo de las letras<select id="aTema"></select></label>
+    <h2>Transmisión</h2>
+    <p class="dim">Las claves se guardan solo en este celular y se envían únicamente a tu servidor. No las compartas.</p>
+    <label class="chk"><input type="checkbox" id="aYT">YouTube</label>
+    <label>Clave de transmisión de YouTube<input id="aYTk" type="password" autocomplete="off"></label>
+    <label class="chk"><input type="checkbox" id="aFB">Facebook</label>
+    <label>Clave de transmisión de Facebook<input id="aFBk" type="password" autocomplete="off"></label>
+    <label>Dirección del servidor<input id="aSrv" type="url" placeholder="https://…" autocapitalize="off"></label>
+    <label>Contraseña del servidor<input id="aPwd" type="password" autocomplete="off"></label>
+    <h2>Programa</h2>
+    <button id="vaciar">Vaciar el programa</button>
+    <p class="dim">Tus cánticos quedan guardados para usarlos otra vez.</p>
+  </div>
+</section>
+
+<nav id="abajo" hidden><div>
+  <div class="row nav"><button id="ant">Anterior</button><button id="sig" class="pri">Siguiente</button></div>
+  <div id="tabs"><button data-t="Programa" class="sel">Programa</button><button data-t="Vivo">En vivo</button><button data-t="Ajustes">Ajustes</button></div>
+</div></nav>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<video id="vid" playsinline muted autoplay style="position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0"></video>
+
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
