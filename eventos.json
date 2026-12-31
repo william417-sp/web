@@ -1,15 +1,23 @@
 {
- "actualizado": "2026-12-22",
+ "actualizado": "2026-12-31",
  "eventos": [
-  {"t":"San Juan Donde Vive la Navidad","tipo":"familia","ini":"2026-12-18","fin":"2027-01-03","sitio":"Parque Luis Muñoz Marín","pueblo":"San Juan","url":"https://www.miagendapr.com/event/calendario-de-eventos-y-actividades-en-puerto-rico/"},
-  {"t":"Parque Gigante de La Fantasía","tipo":"familia","ini":"2026-12-25","fin":"2026-12-30","hora":"16:00","sitio":"Museo del Niño","pueblo":"Carolina","url":"https://www.miagendapr.com/event/calendario-de-eventos-y-actividades-en-puerto-rico/"},
-  {"t":"Ventana al Jazz","tipo":"música","ini":"2026-12-27","fin":"2026-12-27","hora":"16:30","sitio":"Parque La Ventana al Mar, Condado","pueblo":"San Juan","rutas":["condado"]},
-  {"t":"5K El Molino","tipo":"carrera","ini":"2027-01-03","fin":"2027-01-03","hora":"07:00","pueblo":"Santa Isabel","url":"https://micarrerapr.com/events"},
+  {"t":"Festival Mágico de Luces","tipo":"familia","ini":"2026-11-06","fin":"2027-01-15","hora":"18:00","sitio":"Parque de las Ciencias","pueblo":"Bayamón","url":"https://www.discoverpuertorico.com/event/festival-magico-de-luces/2686"},
+  {"t":"Fiestón Navideño Ponceño","tipo":"música","ini":"2026-12-04","fin":"2027-01-06","hora":"18:00","sitio":"Plaza Las Delicias","pueblo":"Ponce","url":"https://www.miagendapr.com/event/fieston-navideno-ponceno-2026/"},
+  {"t":"San Juan Donde Vive la Navidad","tipo":"familia","ini":"2026-12-18","fin":"2027-01-03","sitio":"Parque Luis Muñoz Marín","pueblo":"San Juan","url":"https://sanjuan.pr/sjdondevivelanavidad","hora":"17:00"},
+  {"t":"5K El Molino","tipo":"carrera","ini":"2027-01-03","fin":"2027-01-03","hora":"07:00","pueblo":"Santa Isabel","url":"https://micarrerapr.com/events/2027-01-03-5k-el-molino-2027"},
+  {"t":"5K Las Octavitas","tipo":"carrera","ini":"2027-01-09","fin":"2027-01-09","hora":"17:00","pueblo":"Salinas","url":"https://micarrerapr.com/events/2027-01-09-5k-las-octavitas"},
   {"t":"5K Héroes de Vida","tipo":"carrera","ini":"2027-01-10","fin":"2027-01-10","pueblo":"Aguadilla","url":"https://www.ahotu.com/calendar/running/puerto-rico"},
-  {"t":"5K Corre por la Esperanza","tipo":"carrera","ini":"2027-01-16","fin":"2027-01-16","hora":"16:30","pueblo":"Hatillo","url":"https://micarrerapr.com/events"},
+  {"t":"5K Corre por la Esperanza","tipo":"carrera","ini":"2027-01-16","fin":"2027-01-16","hora":"16:30","pueblo":"Hatillo","url":"https://micarrerapr.com/events/2027-01-16-5k-corre-por-la-esperanza"},
+  {"t":"5K Deja tus Huellas","tipo":"carrera","ini":"2027-01-17","fin":"2027-01-17","hora":"06:30","sitio":"Gran Parque Agroturístico","pueblo":"Dorado","url":"https://micarrerapr.com/events/2026-12-12-2da-edicion-5k-deja-tus-huellas"},
   {"t":"Fiestas de la Calle San Sebastián","tipo":"festival","ini":"2027-01-21","fin":"2027-01-24","sitio":"Viejo San Juan","pueblo":"San Juan","rutas":["sanjuan"],"gentio":true,"url":"https://www.discoverpuertorico.com/info/fiestas-de-la-calle-san-sebastian"},
+  {"t":"5K Unidos Para Servir","tipo":"carrera","ini":"2027-01-23","fin":"2027-01-23","hora":"07:00","sitio":"Balneario Los Tubos","pueblo":"Manatí","url":"https://micarrerapr.com/events/2027-01-23-5k-unidos-para-servir"},
   {"t":"MiGente 5K Run Series","tipo":"carrera","ini":"2027-01-23","fin":"2027-01-23","hora":"06:30","pueblo":"Canóvanas","url":"https://micarrerapr.com/events/2027-01-23-migente-5k-run-series-las-3-carreras"},
   {"t":"5K Corre por tus Sueños","tipo":"carrera","ini":"2027-01-24","fin":"2027-01-24","hora":"07:00","pueblo":"Arroyo","url":"https://micarrerapr.com/events"},
-  {"t":"5K Patrulleros","tipo":"carrera","ini":"2027-01-31","fin":"2027-01-31","pueblo":"San Sebastián","url":"https://www.ahotu.com/calendar/running/puerto-rico"}
+  {"t":"5K El Mulo","tipo":"carrera","ini":"2027-01-30","fin":"2027-01-30","hora":"07:00","pueblo":"Juncos","url":"https://micarrerapr.com/events/2027-01-30-5k-challenge-el-mulo-2027"},
+  {"t":"5K Patrulleros","tipo":"carrera","ini":"2027-01-31","fin":"2027-01-31","pueblo":"San Sebastián","url":"https://www.ahotu.com/calendar/running/puerto-rico"},
+  {"t":"Medio Maratón El Mulo (21K)","tipo":"carrera","ini":"2027-01-31","fin":"2027-01-31","hora":"06:45","pueblo":"Juncos","url":"https://micarrerapr.com/events/2027-01-31-medio-maraton-el-mulo-2027"},
+  {"t":"Ruta Union 5K","tipo":"carrera","ini":"2027-01-31","fin":"2027-01-31","hora":"07:00","pueblo":"San Juan","url":"https://micarrerapr.com/events/2027-01-31-ruta-union-5k-2027"},
+  {"t":"Carnaval Ponceño (fechas por confirmar)","tipo":"festival","ini":"2027-02-04","fin":"2027-02-09","pueblo":"Ponce","url":"https://www.discoverpuertorico.com/event/carnaval-ponceno/1717"},
+  {"t":"5K Dos Pueblos","tipo":"carrera","ini":"2027-02-07","fin":"2027-02-07","hora":"06:30","pueblo":"Santa Isabel","url":"https://micarrerapr.com/events/2027-02-07-5k-dos-pueblos-2027"}
  ]
 }
